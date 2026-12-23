@@ -1,0 +1,110 @@
+{
+  "rules": {
+    "rooms": {
+      "$room": {
+        ".read": "auth != null && $room.length === 32",
+        ".write": "auth != null && !newData.exists() && data.child('s').hasChild(auth.uid)",
+        "s": {
+          "$player": {
+            ".write": "auth != null && $room.length === 32 && !root.child('banned').hasChild(auth.uid) && $player === auth.uid",
+            ".validate": "newData.hasChildren(['b', 't'])",
+            "b": {
+              ".validate": "newData.isString() && newData.val().length <= 12000"
+            },
+            "t": {
+              ".validate": "newData.val() === now"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "p": {
+          "$player": {
+            ".write": "auth != null && $room.length === 32 && !root.child('banned').hasChild(auth.uid) && $player === auth.uid && root.child('rooms').child($room).child('s').hasChild(auth.uid)",
+            ".validate": "newData.val() === now"
+          }
+        },
+        "c": {
+          "$message": {
+            ".write": "auth != null && $room.length === 32 && !root.child('banned').hasChild(auth.uid) && $message.length <= 8 && (!data.exists() || data.child('u').val() === auth.uid) && root.child('rooms').child($room).child('s').hasChild(auth.uid)",
+            ".validate": "newData.hasChildren(['b', 't', 'u'])",
+            "b": {
+              ".validate": "newData.isString() && newData.val().length <= 2000"
+            },
+            "t": {
+              ".validate": "newData.val() === now"
+            },
+            "u": {
+              ".validate": "newData.val() === auth.uid"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "r": {
+          ".write": "auth != null && $room.length === 32 && !root.child('banned').hasChild(auth.uid) && root.child('rooms').child($room).child('s').hasChild(auth.uid)",
+          ".validate": "newData.hasChildren(['b', 't', 'u'])",
+          "b": {
+            ".validate": "newData.isString() && newData.val().length <= 4000"
+          },
+          "t": {
+            ".validate": "newData.val() === now"
+          },
+          "u": {
+            ".validate": "newData.val() === auth.uid"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "scores": {
+      ".read": "auth != null",
+      ".indexOn": [
+        "k",
+        "c",
+        "w",
+        "f"
+      ],
+      "$player": {
+        ".write": "auth != null && $player === auth.uid && !root.child('banned').hasChild(auth.uid)",
+        ".validate": "newData.hasChildren(['n', 'i', 'k', 'c', 'w', 'f', 't'])",
+        "n": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 14"
+        },
+        "i": {
+          ".validate": "newData.isString() && newData.val().length <= 8"
+        },
+        "k": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2000000"
+        },
+        "c": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 48"
+        },
+        "w": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1800"
+        },
+        "f": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000"
+        },
+        "t": {
+          ".validate": "newData.val() === now"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "banned": {
+      "$player": {
+        ".read": "auth != null && $player === auth.uid"
+      }
+    }
+  }
+}

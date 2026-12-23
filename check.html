@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Online setup check</title>
+<style>:root{color-scheme:light dark}body{font:18px/1.5 system-ui,sans-serif;max-width:640px;margin:0 auto;padding:24px 18px}h1{font-size:26px}li{margin:12px 0;padding:12px 14px;border-radius:12px;background:#8882;list-style:none}ul{padding:0}b.ok{color:#0c8a55}b.no{color:#c4301c}small{display:block;margin-top:4px}</style></head>
+<body><h1>Online setup check</h1><p>For the developer. It tests the Firebase setup from this page, then cleans up after itself.</p><ul id="out"></ul><p id="end"></p>
+<script>
+"use strict";
+const SERVICE = /^https:\/\/[a-z0-9-]+\.(firebaseio\.com|[a-z0-9-]+\.firebasedatabase\.app)$/;
+const SIGNUP = "https://identitytoolkit.googleapis.com/v1/accounts:";
+const out = document.getElementById("out"), say = (ok, what, fix) => { const li = document.createElement("li"), b = document.createElement("b"); b.className = ok ? "ok" : "no"; b.textContent = ok ? "\u2713 " : "\u2717 "; li.append(b, what); if (!ok && fix) { const s = document.createElement("small"); s.textContent = fix; li.append(s); } out.append(li); if (!ok) throw Error("stop"); };
+const call = async (url, opt) => { try { const r = await fetch(url, opt); let d = null; try { d = await r.json(); } catch (e) { } return { s: r.status, d }; } catch (e) { return { s: 0, d: null }; } };
+(async () => {
+  let cfg = null; try { cfg = JSON.parse(await (await fetch("online.json", { cache: "no-store" })).text()); } catch (e) { }
+  say(cfg, "online.json can be read", "The file has a typo. It needs two lines in quotes, with a comma after the first.");
+  const DB = String(cfg.databaseURL || "").trim().replace(/\/+$/, ""), KEY = String(cfg.apiKey || "").trim();
+  say(SERVICE.test(DB), "The database address looks right", "Copy it from the top of the Realtime Database page. It starts with https:// and ends in firebaseio.com or firebasedatabase.app.");
+  say(/^[\w-]{20,}$/.test(KEY), "The apiKey looks right", "Copy apiKey from Project settings, General, Your apps.");
+  const a = await call(SIGNUP + "signUp?key=" + KEY, { method: "POST", headers: { "content-type": "application/json" }, body: '{"returnSecureToken":true}' });
+  say(a.s === 200 && a.d.idToken, "Hidden sign-in works", "In Firebase: Authentication, Sign-in method, Anonymous, Enable." + (a.d && a.d.error ? " (Firebase says: " + a.d.error.message + ")" : ""));
+  const me = a.d.localId, q = "?auth=" + a.d.idToken, room = DB + "/rooms/" + [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, "0")).join(""), rec = JSON.stringify({ b: "test", t: { ".sv": "timestamp" } });
+  try {
+    const rules = "In Firebase: Realtime Database, Rules. Replace everything there with the text of firebase-rules.json, then Publish.";
+    const all = await call(DB + "/rooms.json" + q); say(all.s !== 404, "The database exists", "In Firebase: Realtime Database, Create database.");
+    say(all.s === 401, "Nobody can list other people's rooms", rules);
+    const w = await call(room + "/s/" + me + ".json" + q, { method: "PUT", body: rec }); say(w.s === 200, "A room can be saved", rules);
+    const g = await call(room + ".json" + q); say(g.s === 200 && g.d && g.d.s && g.d.s[me], "and read back", rules);
+    say((await call(room + "/s/someoneelse.json" + q, { method: "PUT", body: rec })).s === 401, "Players cannot change each other's data", rules);
+    say(await new Promise(ok => { const es = new EventSource(room + ".json" + q), t = setTimeout(() => { es.close(); ok(false); }, 9000); es.addEventListener("put", () => { clearTimeout(t); es.close(); ok(true); }); }), "Live updates arrive", "Reload this page and try once more.");
+    say((await call(DB + "/scores.json" + q + "&orderBy=%22k%22&startAt=1&limitToLast=5")).s === 200, "Leaderboards can be read", rules);
+    say((await call(room + ".json" + q, { method: "DELETE" })).s === 200, "The test room was deleted", rules);
+    document.getElementById("end").innerHTML = "<b class=ok>All set.</b> Room codes and leaderboards are ready.";
+  } finally { call(SIGNUP + "delete?key=" + KEY, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ idToken: a.d.idToken }) }); }
+})().catch(e => { document.getElementById("end").textContent = e.message === "stop" ? "Fix the line marked with a cross, then reload this page." : "Something unexpected went wrong: " + e.message; });
+</script></body></html>
