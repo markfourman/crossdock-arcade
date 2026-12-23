@@ -2,7 +2,7 @@
 
 Three quick games in one free app, with no ads and no account. Play in a phone browser, on a computer, or on a TV with just the remote.
 
-**Play in your browser:** https://markfourman.github.io/crossdock/
+**Play in your browser:** https://markfourman.github.io/crossdock-arcade/
 
 | Game | What it is |
 |---|---|

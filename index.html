@@ -14,8 +14,8 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta property="og:title" content="Crossdock Arcade">
 <meta property="og:description" content="Three free games in one: crossword tiles with friends, 4-in-a-Row and Chain Pop.">
-<meta property="og:image" content="https://markfourman.github.io/crossdock/share.png">
-<meta property="og:url" content="https://markfourman.github.io/crossdock/">
+<meta property="og:image" content="https://markfourman.github.io/crossdock-arcade/share.png">
+<meta property="og:url" content="https://markfourman.github.io/crossdock-arcade/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231b4fd1'/%3E%3Cg fill='%23ffc22b'%3E%3Crect x='24' y='6' width='16' height='16' rx='3'/%3E%3Crect x='6' y='24' width='16' height='16' rx='3'/%3E%3Crect x='24' y='24' width='16' height='16' rx='3'/%3E%3Crect x='42' y='24' width='16' height='16' rx='3'/%3E%3Crect x='24' y='42' width='16' height='16' rx='3'/%3E%3C/g%3E%3C/svg%3E">
 <style>
@@ -763,7 +763,7 @@ const ROOM = "BCDFGHJKMNPQRSTVWXZ";   // no vowels, so a code never spells a wor
 const roomCode = () => { const a = new Uint8Array(5); crypto.getRandomValues(a); return [...a].map(x => ROOM[x % ROOM.length]).join(""); };
 const CODE = /^[A-Z2-9]{5}([A-Z2-9]{3})?$/;
 const inFrame = !!window.claude || (() => { try { return window.top !== window; } catch { return true; } })();
-const CFG = window.CROSSDOCK || {}, HOME_URL = CFG.home || "https://markfourman.github.io/crossdock/";   // settings live in config.js
+const CFG = window.CROSSDOCK || {}, HOME_URL = CFG.home || "https://markfourman.github.io/crossdock-arcade/";   // settings live in config.js
 const NAT = window.CrossdockApp || null;                                 // set by the Android app
 const APP = !!NAT || !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) || /[?&]app=(android|play|ios)\b/.test(location.search);   // store app: noticed by itself, no special address needed
 const TV = /[?&]tv=1\b/.test(location.search) || !!(NAT && NAT.isTV()) || /\b(AFT[A-Z]+|Android ?TV|GoogleTV|SMART-TV|SmartTV|BRAVIA)\b/.test(navigator.userAgent);
