@@ -2,7 +2,7 @@
   "id": "/crossdock-arcade/",
   "name": "Crossdock Arcade",
   "short_name": "Crossdock",
-  "description": "Three free games in one: crossword tiles with friends, 4-in-a-Row and Chain Pop.",
+  "description": "Four free games in one: crossword tiles with friends, 4-in-a-Row, Mancala and Chain Pop puzzles. In English, French and Russian.",
   "lang": "en-CA",
   "start_url": "./",
   "scope": "./",
@@ -27,7 +27,7 @@
       "purpose": "any"
     },
     {
-      "src": "icon-512.png",
+      "src": "icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
