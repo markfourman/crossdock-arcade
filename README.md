@@ -9,13 +9,13 @@ Four quick games in one free app, with no ads and no account. Play in a phone br
 | **Crossdock** | A crossword tile game for two to four players, by room code, on one screen, or against the computer |
 | **4-in-a-Row** | Drop discs and line up four. Room codes, pass and play, or three computer levels. Best of 3 or 5, and tournaments for 3 to 6 players |
 | **Mancala** | Drop stones around the board and fill your store. Room codes, pass and play, or three computer levels, with a one-minute lesson for new players |
-| **Chain Pop** | Bubble wrap puzzles in 14 themed packs, a hard mode with only 1, 2 or 3 winning orders, a new daily puzzle and a holiday pack. One good tap sets off a chain reaction |
+| **Chain Pop** | Bubble-popping puzzles in 14 themed packs, a hard mode with only 1, 2 or 3 winning orders, a new daily puzzle and a holiday pack. One good tap sets off a chain reaction. Race a friend on the same sheet, or share one and take turns |
 
-Waiting for a friend's turn? Play Chain Pop or 4-in-a-Row. A banner tells you the moment it is your turn again, and everything is saved when you switch.
+Waiting for a friend's turn? Play Chain Pop or 4-in-a-Row. A banner tells you the moment it is your turn again, and everything is saved when you switch. The banner only shows inside the game, and Settings can turn it off.
 
 ## Play a friend in 3 steps
 
-1. Open Crossdock, 4-in-a-Row or Mancala, tap **Start a room**, and send your friend the link or the 5-letter code.
+1. Open any game and tap **Start a room** (in Chain Pop, tap **Play a friend** first). Give your friend the 5-letter code.
 2. Your friend taps **Join a room** and types the code and their name.
 3. The game starts. Take turns right away or days apart.
 
@@ -28,20 +28,22 @@ Waiting for a friend's turn? Play Chain Pop or 4-in-a-Row. A banner tells you th
 - Chain Pop sheets made by a small solver, so every one can be cleared within its limit. For hard mode, a second program tried every order of taps to confirm how many win
 - A daily puzzle with no server: each device builds the same sheet from the date, and keeps only a sheet it has already solved
 - Calm background music, made in code and off by default
-- Leaderboards that you join only if you want to
+- Leaderboards that you join only if you want to, with a daily one for the puzzle of the day
+- Rematches that start only when every player agrees
+- Six quick reactions to send in a room, one every few seconds at most
 - Opens without internet for solo and pass-and-play games
 
-"Cross-docking" means moving goods from the receiving dock to the shipping dock with little or no storage. Look for the other nods: tiles are "in stock", the move list is a "manifest", and Chain Pop is played on bubble wrap.
+"Cross-docking" means moving goods from the receiving dock to the shipping dock with little or no storage. Look for the other nods: tiles are "in stock", the move list is a "manifest", and Chain Pop packs run from the Loading Bay to Space Cargo.
 
 ## Friendly chat
 
-Rude words are starred out by default. You can hide a message, mute, report or block a player, or turn chat off in Settings.
+Rude words are starred out by default. You can hide a message, mute, report or block a player, or turn chat off in Settings. Muting or turning chat off hides reactions too.
 
 ## How online play works
 
 Each device keeps the full list of moves and rebuilds the same board from it, so there are no game rules running on a server. The newest copy is saved in a Google Firebase Realtime Database (free plan).
 
-- `online.json` holds the database address and the public web key. While it is empty, friends take turns by sending each other a link instead.
+- `online.json` holds the database address and the public web key. While it is empty, friends take turns by sending each other a message instead.
 - `firebase-rules.json` holds the security rules. Each device signs in anonymously and can change only its own data.
 - `check.html` tests the setup and explains anything that is missing.
 - Room data is encrypted with a key made from the room code. A 5-letter code is light protection, so keep private things out of the chat.
@@ -58,7 +60,7 @@ Questions or feedback: markfourman@proton.me
 
 - Word list: ENABLE (public domain), extended with SCOWL. SCOWL is copyright 2000-2016 by Kevin Atkinson; its full notice is inside `index.html`.
 - Word meanings: WordNet 3.1, copyright 2011 by Princeton University (licence text inside `index.html`), plus short meanings written for this game.
-- Fonts: Barlow by Jeremy Tribby and Sofia Sans by Lettersoup (Russian letters), SIL Open Font License 1.1.
+- Fonts: Barlow by Jeremy Tribby and Sofia Sans by Lettersoup (Russian letters, changed so the Russian shapes are the default), SIL Open Font License 1.1.
 - Illustrations made with Google Gemini, then cut out and edited for the game.
 - Built by Mark Fourmanovskis with Claude.
 

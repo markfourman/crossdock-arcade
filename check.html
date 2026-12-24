@@ -27,7 +27,12 @@ const call = async (url, opt) => { try { const r = await fetch(url, opt); let d 
     say(await new Promise(ok => { const es = new EventSource(room + ".json" + q), t = setTimeout(() => { es.close(); ok(false); }, 9000); es.addEventListener("put", () => { clearTimeout(t); es.close(); ok(true); }); }), "Live updates arrive", "Reload this page and try once more.");
     say((await call(DB + "/scores.json" + q + "&orderBy=%22k%22&startAt=1&limitToLast=5")).s === 200, "Leaderboards can be read", rules);
     say((await call(room + ".json" + q, { method: "DELETE" })).s === 200, "The test room was deleted", rules);
-    document.getElementById("end").innerHTML = "<b class=ok>All set.</b> Room codes and leaderboards are ready.";
+    const newer = "These are the version 1.4 rules. " + rules, day = DB + "/daily/" + new Date().getUTCDay() + "/" + me + ".json" + q, k = Math.floor(Date.now() / 864e5) * 100 + 5;
+    say((await call(room + ".json" + q, { method: "DELETE" })).s === 200, "Clearing a room twice is fine", newer);
+    say((await call(day, { method: "PUT", body: JSON.stringify({ n: "Test", i: "TEST", k, t: { ".sv": "timestamp" } }) })).s === 200, "A daily puzzle result can be saved", newer);
+    const top = await call(day.replace("/" + me, "") + "&orderBy=%22k%22&startAt=" + (k - 4) + "&endAt=" + (k + 90) + "&limitToFirst=50"); say(top.s === 200 && top.d && top.d[me], "and is on the daily leaderboard", newer);
+    say((await call(day, { method: "DELETE" })).s === 200, "The test result was deleted", newer);
+    document.getElementById("end").innerHTML = "<b class=ok>All set.</b> Room codes, races and leaderboards are ready.";
   } finally { call(SIGNUP + "delete?key=" + KEY, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ idToken: a.d.idToken }) }); }
 })().catch(e => { document.getElementById("end").textContent = e.message === "stop" ? "Fix the line marked with a cross, then reload this page." : "Something unexpected went wrong: " + e.message; });
 </script></body></html>

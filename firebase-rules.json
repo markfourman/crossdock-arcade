@@ -3,7 +3,7 @@
     "rooms": {
       "$room": {
         ".read": "auth != null && $room.length === 32",
-        ".write": "auth != null && !newData.exists() && data.child('s').hasChild(auth.uid)",
+        ".write": "auth != null && !newData.exists() && (!data.exists() || data.child('s').hasChild(auth.uid))",
         "s": {
           "$player": {
             ".write": "auth != null && $room.length === 32 && !root.child('banned').hasChild(auth.uid) && $player === auth.uid",
@@ -73,7 +73,7 @@
         "f"
       ],
       "$player": {
-        ".write": "auth != null && $player === auth.uid && !root.child('banned').hasChild(auth.uid)",
+        ".write": "auth != null && $player === auth.uid && (!newData.exists() || !root.child('banned').hasChild(auth.uid))",
         ".validate": "newData.hasChildren(['n', 'i', 'k', 'c', 'w', 'f', 't'])",
         "n": {
           ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 14"
@@ -98,6 +98,33 @@
         },
         "$other": {
           ".validate": false
+        }
+      }
+    },
+    "daily": {
+      "$day": {
+        ".read": "auth != null",
+        ".indexOn": [
+          "k"
+        ],
+        "$player": {
+          ".write": "auth != null && $player === auth.uid && (!newData.exists() || !root.child('banned').hasChild(auth.uid)) && (!newData.exists() || $day.matches(/^[0-6]$/))",
+          ".validate": "newData.hasChildren(['n', 'i', 'k', 't'])",
+          "n": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 14"
+          },
+          "i": {
+            ".validate": "newData.isString() && newData.val().length <= 8"
+          },
+          "k": {
+            ".validate": "newData.isNumber() && newData.val() % 100 >= 1 && newData.val() % 100 <= 20 && newData.val() >= (now / 86400000 - 3) * 100 && newData.val() <= (now / 86400000 + 2) * 100"
+          },
+          "t": {
+            ".validate": "newData.val() === now"
+          },
+          "$other": {
+            ".validate": false
+          }
         }
       }
     },
