@@ -1,6 +1,6 @@
 // Lets Crossdock open without internet. It always tries for the newest version first.
-const NAME = "crossdock-f3d9a0fbb5";
-const FILES = ["./", "config.js", "manifest.webmanifest", "privacy.html", "icon-192.png", "icon-512.png"];
+const NAME = "crossdock-9e94948fa4";
+const FILES = ["./", "config.js", "manifest.webmanifest", "privacy.html", "icon-192.png", "icon-512.png", "skin-wood.webp"];
 self.addEventListener("install", e => e.waitUntil(caches.open(NAME).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" })))).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("crossdock-") && k !== NAME).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", e => {

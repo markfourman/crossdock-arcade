@@ -1,6 +1,6 @@
 # Crossdock Arcade
 
-Four quick games in one free app, with no ads and no account. Play in a phone browser, on a computer, or on a TV with just the remote. In English, French and Russian.
+Four games to play together, in one free app. No ads and no in-app purchases, ever, and no account. Play in a phone browser, on a computer, or on a TV with just the remote. In English, French and Russian.
 
 **Play in your browser:** https://markfourman.github.io/crossdock-arcade/
 
