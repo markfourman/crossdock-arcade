@@ -7,9 +7,9 @@ Four games to play together, in one free app. No ads and no in-app purchases, ev
 | Game | What it is |
 |---|---|
 | **Crossdock** | A crossword tile game for two to four players, by room code, on one screen, or against the computer |
-| **4-in-a-Row** | Drop discs and line up four. Room codes, pass and play, or three computer levels. Best of 3 or 5, and tournaments for 3 to 6 players |
+| **4-in-a-Row** | Drop discs and line up four. Room codes, pass and play, or three computer levels. Best of 3 or 5, tournaments for 3 to 6 players, and a power-up game with a water balloon splash, an anvil and a board flip |
 | **Mancala** | Drop stones around the board and fill your store. Room codes, pass and play, or three computer levels, with a one-minute lesson for new players |
-| **Chain Pop** | Bubble-popping puzzles in 14 themed packs, a hard mode with only 1, 2 or 3 winning orders, a new daily puzzle and a holiday pack. One good tap sets off a chain reaction. Race a friend on the same sheet, or share one and take turns |
+| **Chain Pop** | 400 bubble-popping puzzles in 20 themed packs, some with crates to break open. A hard mode with only 1, 2 or 3 winning orders, a new daily puzzle and 24 picture sheets. One good tap sets off a chain reaction. Race a friend on the same sheet, or share one and take turns |
 
 Waiting for a friend's turn? Play Chain Pop or 4-in-a-Row. A banner tells you the moment it is your turn again, and everything is saved when you switch. The banner only shows inside the game, and Settings can turn it off.
 
@@ -33,7 +33,7 @@ Waiting for a friend's turn? Play Chain Pop or 4-in-a-Row. A banner tells you th
 - Six quick reactions to send in a room, one every few seconds at most
 - Opens without internet for solo and pass-and-play games
 
-"Cross-docking" means moving goods from the receiving dock to the shipping dock with little or no storage. Look for the other nods: tiles are "in stock", the move list is a "manifest", and Chain Pop packs run from the Loading Bay to Space Cargo.
+"Cross-docking" means moving goods from the receiving dock to the shipping dock with little or no storage. Look for the other nods: tiles are "in stock", the move list is a "manifest", and Chain Pop packs run from the Loading Bay to the Grand Depot.
 
 ## Friendly chat
 
