@@ -671,6 +671,8 @@ background:linear-gradient(90deg,var(--f1),var(--f2) 38%,var(--f3) 62%,var(--f1)
 @media (min-width:560px) and (min-aspect-ratio:13/10){#game.dock:not(.wait) #kbox{display:contents}#game.dock #kboard{width:min(var(--vh) - 28px,100vw - 340px,820px);min-width:0;grid-column:1;grid-row:1/7;align-self:center;justify-self:center}#game.dock #khand{grid-column:2;grid-row:4;align-self:center;width:100%;gap:8px 10px;min-height:0}#game.dock .kcard{width:calc((100% - 24px)/3);max-width:104px}#game.dock #khand .kdo{flex-basis:100%}}
 @media (min-width:560px) and (min-aspect-ratio:13/10) and (max-height:480px){#game.dock .kcard{height:92px;gap:1px;padding:3px 2px}#game.dock .kcard b{font-size:32px}#game.dock .kcard svg{width:28px;height:28px}#game.dock .kcard em{font-size:11px;line-height:1.1}#game.dock .kcard small{font-size:12px}#game.dock #khand .kdeck{min-height:32px;font-size:14px;margin-top:2px}#game.dock #khand{gap:6px 8px}}
 #khand:has(.kdo) .kdeck{flex:0 1 auto!important;padding:0 14px;margin-inline:0!important}@media (orientation:portrait) and (max-width:599px){#khand .kdo{min-height:44px}}
+/* tablets held upright: the fifth card is a slim one there too */
+@media (min-width:600px) and (max-aspect-ratio:13/10){:root:not([data-tv]) #hub .shelf #gdock{flex-direction:row;min-height:84px}:root:not([data-tv]) #hub #gdock .gbg{flex:0 0 150px;height:auto;min-height:0;padding:6px 10px}:root:not([data-tv]) #hub #gdock .gt{flex:1;align-content:center}}
 
 </style>
 </head>
@@ -1361,7 +1363,8 @@ const tileHTML = (l, b, cls = "") => `<div class="tile ${b ? "blank" : ""} ${cls
 
 /* ---------- Pop-up sheets ---------- */
 const dlg = $("dlg");
-function sheet(title, html, onclose) { finishSheet(); if ($("nudge").parentNode === dlg) document.body.append($("nudge")); dlg.innerHTML = `<header><h2 id="dlgt" tabindex="-1">${esc(title)}</h2><button class="x" data-a="close" aria-label="Close">${ICON.x}</button></header><div class="body">${html}</div>`; dlg._after = onclose; dlg._name = title; dlg._set = false; if (!dlg.open) dlg.showModal(); $("dlgt").focus({ preventScroll: true }); dlg.querySelector(".body").scrollTop = 0; nudgeCheck(); if (TV) tvSheet(); }
+function sheet(title, html, onclose) { finishSheet(); if ($("nudge").parentNode === dlg) document.body.append($("nudge")); dlg.innerHTML = `<header><h2 id="dlgt" tabindex="-1">${esc(title)}</h2><button class="x" data-a="close" aria-label="Close">${ICON.x}</button></header><div class="body">${html}</div>`; dlg._after = onclose; dlg._name = title; dlg._set = false; if (!dlg.open) dlg.showModal(); $("dlgt").focus({ preventScroll: true }); const body = dlg.querySelector(".body"); body.scrollTop = 0; if (!TV && body.scrollHeight > body.clientHeight && !body.querySelector("button,a[href],input,summary,[tabindex]")) body.tabIndex = 0;   // so a long page of text can be scrolled from a keyboard
+  nudgeCheck(); if (TV) tvSheet(); }
 function finishSheet() { const f = dlg._after; dlg._after = null; dlg._name = ""; if (f) f(); }
 function closeSheet() { if (dlg.open) { if ($("nudge").parentNode === dlg) document.body.append($("nudge")); dlg.close(); finishSheet(); nudgeCheck(); } }
 dlg.addEventListener("close", () => { if (!dlg.open) { finishSheet(); nudgeCheck(); } });   // Escape or the back gesture
@@ -2416,7 +2419,7 @@ function dkRest(S, mine) {
     over += hot(a, b, 7.400, m, say1 + (m.hit.length ? ", bumps" : "")) + hot(x, z, 6, m, say1 + " to here" + (m.hit.length ? ", bumps" : ""));
   }
   for (const t of trucks) if (t !== pick[0].t) { const [x, z] = dkPt(y[p], S.pos[p][t], t); under += `<circle cx="${x}" cy="${z}" r="6.500" fill="none" stroke="#fff" stroke-width="1" stroke-dasharray="2 2"/>`; over += `<circle class="khot" cx="${x}" cy="${z}" r="7" data-t="${t}" tabindex="0" role="button" aria-label="Swap this truck instead"/>`; }
-  $("kunder").innerHTML = under; $("kover").innerHTML = over;
+  if (V.kun !== under + over || !$("kover").innerHTML !== !over) { $("kunder").innerHTML = under; $("kover").innerHTML = over; V.kun = under + over; }   // left alone if nothing changed, so a redraw never swallows a tap
   dkHand(S, can, M); panel(S, mine);
 }
 function dkHand(S, can, M = []) {
@@ -3269,7 +3272,7 @@ function settingsSheet() {
   sheet("Settings", `<div class="setlist">${row("lang", ICON.globe, "Language", `<span translate="no">${(LANGS.find(x => x[0] === LANG) || LANGS[0])[1]}</span>`)}${row("look", ICON.look, "Look", skinOf()[1] + ", " + { auto: TV ? "automatic" : "match phone", light: "light", dark: "dark" }[set.theme] + (set.big ? ", bigger text" : ""))}${row("sound", ICON.sound, "Sound", (set.sound ? "Sound on" : "Sound off") + ", " + ["music off", "quiet music", "medium music"][+set.music || 0])}${row("play", ICON.dice, "Game options", "Tiles, tips and helpers")}${row("me", ICON.shield, "Name, chat and safety", set.name ? `<span translate="no">${esc(set.name)}</span>` : "No name yet")}${row("data", ICON.bin, "Privacy and data", "What is saved, and erasing it")}${TV ? "" : row("share", ICON.share, "Share the game", "Send a friend the link")}${row("about", ICON.info, "About", "Contact, credits and more")}</div>`, () => { }); dlg._set = true;
 }
 /* Share the game itself: never a room, a name or a score. The Google Play choice appears once online.json says "play": true, so it needs no app update. */
-const PLAY_URL = "https://play.google.com/store/apps/details?id=io.github.markfourman.crossdock", canShare = () => !!(NAT && NAT.share) || !!navigator.share;
+const PLAY_URL = "https://play.google.com/store/apps/details?id=io.github.markfourman.crossdock";
 function shareSheet() {
   const row = (k, art, name, note) => `<button class="big go" data-a="shareit" data-k="${k}">${pic(art)}<span>${name}<small>${note}</small></span></button>`;
   sheet("Share the game", `<p>Send the game to a friend. You can play together, even if one of you has the app and the other uses a web browser.</p>${row("web", "vs", "Web version", "Opens in any browser. Nothing to install")}${store.get("play", false) ? row("play", "cabinet", "Android app", "From Google Play") : ""}<p class="note">Only the link is shared. To play together, start a room and tell your friend the code.</p>`);
