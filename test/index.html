@@ -604,6 +604,9 @@ background:linear-gradient(90deg,var(--f1),var(--f2) 38%,var(--f3) 62%,var(--f1)
 #kboard .pulse{animation:kpulse 1s infinite}@keyframes kpulse{50%{opacity:.3}}
 #khand{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap;min-height:112px}
 .kcard{width:76px;height:100px;border:0;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px 2px;background:linear-gradient(#fffaf0,#f4dfb0);color:#2b1a0b;box-shadow:inset 0 0 0 3px #0000001f,0 6px 0 #a97a35,0 9px 14px #0006;font-family:inherit;transition:transform .12s}
+.kcard{width:100px;height:124px}.kcard em{font-style:normal;font-size:12px;line-height:1.2;font-weight:600;text-align:center}
+#khand .kdeck{flex-basis:100%;max-width:220px;min-height:40px;margin:4px auto 0}
+.kdeckt{width:100%;border-collapse:collapse;font-size:14px}.kdeckt th small{display:block;font-weight:400;font-size:12px;opacity:.75}.kdeckt th,.kdeckt td{padding:5px 4px;text-align:left;border-bottom:1px solid #8884}
 .kcard b{font-size:46px;line-height:1}.kcard svg{width:44px;height:44px}.kcard small{font-size:13px;font-weight:700}
 .kcard.R{background:linear-gradient(#ff7466,#c62a1c);color:#fff}.kcard.X{background:linear-gradient(#ffd75a,#f0a800)}.kcard.B{background:linear-gradient(#b79bff,#6b3fce);color:#fff}.kcard.D{background:linear-gradient(#7ae695,#2bab55);color:#08260f}.kcard.E{background:linear-gradient(#74c4ff,#1b63d0);color:#fff}
 .kcard[aria-pressed=true]{transform:translateY(-10px);box-shadow:0 0 0 4px #fff,0 0 0 7px #2b1a0b,0 14px 18px #0007}.kcard[aria-disabled=true]{filter:saturate(.45) brightness(.8)}
@@ -1103,7 +1106,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 let clockOff = 0;                                                           // how far this phone's clock is from the server's, in ms (relay.js finds out)
 const nowS = () => Math.floor((Date.now() + clockOff) / 1000);
-const PFX = "xdtest" + (/[?&]p=(\w{1,6})/.exec(location.search)?.[1] || "") + ".";   // ?p=2 gives a second player on one device, for testing
+const PFX = "xdtest2" + (/[?&]p=(\w{1,6})/.exec(location.search)?.[1] || "") + ".";   // ?p=2 gives a second player on one device, for testing
 const store = { mem: {}, raw(k) { try { return localStorage.getItem(PFX + k); } catch { return null; } }, get(k, d) { try { const v = localStorage.getItem(PFX + k); return v == null ? (this.mem[k] ?? d) : JSON.parse(v); } catch { return this.mem[k] ?? d; } }, set(k, v) { this.mem[k] = v; try { localStorage.setItem(PFX + k, JSON.stringify(v, (a, b) => a[0] === "_" ? undefined : b)); } catch { this.bad = true; } } };
 const ALPHA = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const randId = n => { const a = new Uint8Array(n); crypto.getRandomValues(a); return [...a].map(x => ALPHA[x % ALPHA.length]).join(""); };
@@ -2155,13 +2158,19 @@ const isDock = g => g.h.o.g === 11;
 const DK_OFF = [26, 36, 6, 16], DK_DONE = 44, DK_YARD = { 2: [0, 2], 3: [0, 1, 2], 4: [0, 1, 2, 3] };
 const dkNum = c => typeof c === "number";
 const dkCell = (S, p, s) => (DK_OFF[S.yard[p]] + s) % 40, dkStop = s => s % 10 === 4 && s < 40, dkArrow = s => s % 10 === 7 && s < 40;
+/* Cards: one deck for the whole table, two sets of it with three or four players. Played cards are shuffled back when the draw pile runs out.
+   Dice: each player has their own bag of 1 to 6, twice each. */
+const dkSet = c => { const b = []; for (let k = c === "s" ? 3 : 2; k--;) b.push(1, 2, 3, 4, 5, 6); if (c === "s") b.push("R", "X", "B", "D", "E"); return b; };
+const dkFull = (c, n) => n > 2 && c !== "d" ? dkSet(c).concat(dkSet(c)) : dkSet(c);
 function dkDraw(S, p) {
-  if (!S.deck[p].length) { const b = []; for (let k = S.h.o.c === "s" ? 3 : 2; k--;) b.push(1, 2, 3, 4, 5, 6); if (S.h.o.c === "s") b.push("R", "X", "B", "D", "E"); S.deck[p] = shuffle(b, rng(hash32(S.h.s + "/dock/" + p + "/" + S.cycle[p]++))); }
-  return S.deck[p].pop();
+  if (S.h.o.c === "d") { if (!S.deck[p].length) S.deck[p] = shuffle(dkSet("d"), rng(hash32(S.h.s + "/dock/" + p + "/" + S.cycle[p]++))); return S.deck[p].pop(); }
+  if (!S.pile.length) { S.pile = shuffle(S.shuffles ? S.disc : dkFull(S.h.o.c, S.h.n), rng(hash32(S.h.s + "/dock/" + S.shuffles++))); S.disc = []; }
+  return S.pile.pop();
 }
+const dkSwapCard = (S, p, i) => { const old = S.hand[p][i]; S.hand[p][i] = dkDraw(S, p); if (S.h.o.c !== "d") S.disc.push(old); }; // draw first, then discard
 function newDock(h) {
   const list = v => Array.from({ length: h.n }, () => v);
-  const S = { h, dock: true, duel: true, yard: DK_YARD[h.n], T: h.o.v, H: h.o.c === "d" ? 1 : 3, pos: [], hand: [], deck: [], cycle: list(0), skip: list(false), imm: list(false), exp: 0, xt: -1, again: false, turns: 0,
+  const S = { h, dock: true, duel: true, yard: DK_YARD[h.n], T: h.o.v, H: h.o.c === "d" ? 1 : 3, pos: [], hand: [], deck: [], pile: [], disc: [], shuffles: 0, cycle: list(0), skip: list(false), imm: list(false), exp: 0, xt: -1, again: false, turns: 0,
     board: [], bag: [], racks: Array.from({ length: h.n }, () => []), scores: list(0), used: list(0), adj: list(0), late: list(0), out: list(false), players: h.p.map(p => ({ name: p[0], id: p[1] })), turn: h.f % h.n, over: false, why: "", winners: [], log: [], undo: null, final: false, n: 0, ts: h.ts, ready: h.p.length === h.n };
   for (let p = 0; p < h.n; p++) { S.pos[p] = Array(S.T).fill(-1); S.pos[p][0] = 0; S.deck[p] = []; S.hand[p] = Array.from({ length: S.H }, () => dkDraw(S, p)); }
   return S;
@@ -2190,8 +2199,9 @@ function dkMoves(S, p = S.turn) {
     else if (c === "B") each((s, t) => { if (s >= 4 && s < 40) add(dkDrive(S, p, i, c, t, s, -4)); });
     else if (c === "R") { const q = dkNext(S, p); if (!S.imm[q] && !S.skip[q]) out.push({ i, c, t: -1, path: [], hit: [] }); }
     else if (c === "X") for (const q of dkRivals(S, p)) S.pos[q].forEach((x, u) => {
-      if (x < 0 || x >= 40 || dkStop(x) || dkAt(S, q, dkCell(S, q, x)) > 1) return; let best = null;
-      P.forEach((s, t) => { if (s < 0 || s >= 40 || P.filter(y => y === s).length > 1) return; const g = (dkCell(S, q, x) - dkCell(S, p, s) + 40) % 40; if (s + g < 40 && x - g >= 0 && (!best || g > best.g)) best = { i, c, t, s, e: s + g, g, q, u, back: x - g, path: [], hit: [] }; }); add(best);
+      if (x < 0 || x >= 40 || dkStop(x) || dkAt(S, q, dkCell(S, q, x)) > 1) return; const seen = new Set();
+      P.forEach((s, t) => { if (s < 0 || s >= 40 || seen.has(s) || P.filter(y => y === s).length > 1) return; seen.add(s); const a = dkCell(S, p, s), b = dkCell(S, q, x); if (a === b) return;
+        const e = (b - DK_OFF[S.yard[p]] + 40) % 40; out.push({ i, c, t, s, e, g: e - s, q, u, back: (a - DK_OFF[S.yard[q]] + 40) % 40, path: [], hit: [] }); });
     });
   });
   if (nums) S.hand[p].forEach((c, i) => { if (c === "E" && !S.exp) out.push({ i, c, t: -1, path: [], hit: [] }); });
@@ -2216,13 +2226,13 @@ function applyDock(S, ev) {
   else if (!S.ready) throw Error("waiting for players");
   else if (k === "R") {
     const q = +arg; if (!/^[0-3]$/.test(arg) || q >= S.h.n || S.out[q]) throw Error("bad player");
-    S.log.push({ p: q, k, n: S.n, words: [] }); S.out[q] = true; S.pos[q] = S.pos[q].map(() => -1); S.skip[q] = false;
+    S.log.push({ p: q, k, n: S.n, words: [] }); S.out[q] = true; if (S.h.o.c !== "d") { S.disc.push(...S.hand[q]); S.hand[q] = []; } S.pos[q] = S.pos[q].map(() => -1); S.skip[q] = false;
     const live = S.pos.map((_, i) => i).filter(i => !S.out[i]), people = live.filter(i => !/^b[1-4]$/.test(S.players[i].id));
     if (live.length === 1 || !people.length) dkEnd(S, "resign", live.sort((a, b) => dkProgress(S, b) - dkProgress(S, a))[0]); else if (p === q) dkPass(S);
   } else if (k === "M") {
     const m = dkMoves(S, p).find(x => dkCode(x) === body); if (!m) throw Error("that card can't do that");
     const from = S.pos.map(a => [...a]), rec = { p, k, n: S.n, c: m.c, t: m.t, s: m.s, e: m.e, q: m.q, u: m.u, path: m.path, hit: m.hit, from, words: [] };
-    S.turns++; S.imm[p] = false; S.pos = dkShift(S, p, m); S.hand[p][m.i] = dkDraw(S, p); rec.after = S.pos.map(a => [...a]); S.scores[p] = dkDocked(S, p); S.log.push(rec);
+    S.turns++; S.imm[p] = false; S.pos = dkShift(S, p, m); dkSwapCard(S, p, m.i); rec.after = S.pos.map(a => [...a]); S.scores[p] = dkDocked(S, p); S.log.push(rec);
     if (S.pos[p].every(s => s === DK_DONE)) dkEnd(S, "dock", p);
     else {
       if (m.hit.length) S.again = true;
@@ -2232,7 +2242,7 @@ function applyDock(S, ev) {
     }
   } else if (k === "W") {
     if (dkMoves(S, p).length) throw Error("there is a move to make"); const h = S.hand[p]; let i = h.findIndex(c => !dkNum(c)); if (i < 0) i = h.indexOf(Math.max(...h));
-    S.turns++; S.imm[p] = false; h[i] = dkDraw(S, p); S.log.push({ p, k, n: S.n, words: [] }); dkPass(S);
+    S.turns++; S.imm[p] = false; dkSwapCard(S, p, i); S.log.push({ p, k, n: S.n, words: [] }); dkPass(S);
   } else throw Error("unknown move");
   S.n++; S.ts = ts; return S;
 }
@@ -2263,6 +2273,7 @@ const dkTruck = y => `<g class="rig"><g fill="#1b1410"><rect x="-3.700" y="-3.50
 const DK_CARD = { R: "Red light", X: "Crossdock", B: "Back up", D: "Dispatch", E: "Express" };
 const dkLine = 'fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"';
 const DK_ICON = { R: '<rect x="13" y="2" width="18" height="40" rx="7" fill="#1d1d22"/><circle cx="22" cy="11" r="5.500" fill="#ff4b3a"/><circle cx="22" cy="23" r="4.500" fill="#5a4a1c"/><circle cx="22" cy="34" r="4.500" fill="#1f4a2a"/>', X: `<path ${dkLine} d="M4 14H38M30 6l8 8-8 8M40 31H6M14 23l-8 8 8 8"/>`, B: `<path ${dkLine} d="M14 8L5 17l9 9M6 17h20a11 11 0 0 1 0 22H14"/>`, D: `<path ${dkLine} d="M6 40V12L22 4l16 8v28M22 38V20M14 27l8-8 8 8"/>`, E: `<path ${dkLine} d="M6 8l13 14L6 36M23 8l13 14-13 14"/>` };
+const dkDoes = c => dkNum(c) ? `Drive ${c}` : { R: "Next player misses a turn", X: "Swap places with a rival", B: "Reverse 4 spaces", D: "Truck out, or drive 3", E: "Play 2 number cards" }[c];
 const dkFace = c => dkNum(c) ? `<b>${c}</b>` : `<svg viewBox="0 0 44 44" aria-hidden="true">${DK_ICON[c]}</svg>`;
 const DK_LANE = [[0, -1], [1, 0], [0, 1], [-1, 0]], DK_IN = [[5, 10], [0, 5], [5, 0], [10, 5]], DK_HOME = [[1.700, 6.700], [1.700, 1.700], [6.700, 1.700], [6.700, 6.700]];
 const dkXY = k => k <= 10 ? [k, 0] : k <= 20 ? [10, k - 10] : k <= 30 ? [30 - k, 10] : [0, 40 - k];
@@ -2333,13 +2344,15 @@ function renderDock(S, mine) {
 function dkRest(S, mine) {
   const g = G, L = S.log[S.log.length - 1], local = g.kind === "local", held = local && V.holder !== S.turn, can = mine && !held, M = can ? dkMoves(S) : [], p = S.turn, y = S.yard;
   if (!M.some(m => m.i === V.kc)) V.kc = null; if (S.H === 1 && M.length) V.kc = 0;
-  const pick = M.filter(m => m.i === V.kc), last = L ? dockText(g, S, L) : "";
+  let pick = M.filter(m => m.i === V.kc); const last = L ? dockText(g, S, L) : "";
+  const trucks = pick[0]?.c === "X" ? [...new Set(pick.map(m => m.t))] : [];
+  if (trucks.length) { const kt = trucks.includes(V.kt) ? V.kt : trucks.reduce((a, t) => S.pos[p][t] < S.pos[p][a] ? t : a); pick = pick.filter(m => m.t === kt); }
   let say = S.over ? (S.why === "resign" ? last : (dkViewer(g) === S.winners[0] ? "You win!" : S.players[S.winners[0]].name + " wins!")) : "";
   if (!S.over) {
     if (!can) say = (last ? last + ". " : "") + S.players[p].name + (isBot(S.players[p]) ? " is thinking" : "'s turn");
     else if (!M.length) say = "Nothing can move. Swap a card to end your turn.";
     else if (!pick.length) say = S.exp === 2 ? "Express: pick a number." : S.exp ? "Express: now a different truck." : (last && L.p !== p ? last + ". " : L && L.again ? "You go again. " : "") + (local ? S.players[p].name + "'s turn: pick a card." : "Your turn: pick a card.");
-    else say = { R: `${S.players[dkNext(S)].name} will miss a turn.`, E: "Then play two numbers, on two trucks.", X: "Tap the truck to trade with.", B: "Tap a truck to reverse 4.", D: "Tap a truck to send it 3." }[pick[0].c] || (pick.some(m => m.hit.length) ? "Tap a glowing truck. A red ring means a bump!" : "Tap a glowing truck to move it.");
+    else say = { R: `${S.players[dkNext(S)].name} will miss a turn.`, E: "Then play two numbers, on two trucks.", X: trucks.length > 1 ? "Tap a rival truck. To swap your other truck, tap it first." : "Tap a rival truck to trade with.", B: "Tap a truck to reverse 4.", D: "Tap a truck to send it 3." }[pick[0].c] || (pick.some(m => m.hit.length) ? "Tap a glowing truck. A red ring means a bump!" : "Tap a glowing truck to move it.");
   }
   $("msg").textContent = say; $("kbox").classList.toggle("mine", !!can && !S.over);
   let under = "", over = "";
@@ -2351,22 +2364,25 @@ function dkRest(S, mine) {
     under += `<circle class="pulse" cx="${a}" cy="${b}" r="7.400" fill="#fff"/><circle cx="${x}" cy="${z}" r="5.600" fill="${m.hit.length ? "#ff3b2d66" : "#ffffff55"}" stroke="${m.hit.length ? "#d10000" : "#14233a"}" stroke-width="1.300" stroke-dasharray="2.400 1.600"/>`;
     over += hot(a, b, 7.400, m, say1 + (m.hit.length ? ", bumps" : "")) + hot(x, z, 6, m, say1 + " to here" + (m.hit.length ? ", bumps" : ""));
   }
+  for (const t of trucks) if (t !== pick[0].t) { const [x, z] = dkPt(y[p], S.pos[p][t], t); under += `<circle cx="${x}" cy="${z}" r="6.500" fill="none" stroke="#fff" stroke-width="1" stroke-dasharray="2 2"/>`; over += `<circle class="khot" cx="${x}" cy="${z}" r="7" data-t="${t}" tabindex="0" role="button" aria-label="Swap this truck instead"/>`; }
   $("kunder").innerHTML = under; $("kover").innerHTML = over;
   dkHand(S, can, M); panel(S, mine);
 }
 function dkHand(S, can, M = []) {
   const g = G, el = $("khand"), seat = dkSeat(g, S); el.hidden = S.over || (seat >= 0 && S.out[seat]); if (el.hidden) return;
   const hand = seat >= 0 && !(g.kind === "local" && seat !== S.turn) ? S.hand[seat] : Array(S.H).fill(0), pick = M.find(m => m.i === V.kc);
-  let h = hand.map((c, i) => c === 0 ? '<span class="kcard back" role="img" aria-label="Hidden card"></span>' : `<button class="kcard ${dkNum(c) ? "" : c}" data-a="kcard" data-i="${i}" aria-pressed="${can && V.kc === i}" ${can && M.some(m => m.i === i) ? "" : 'aria-disabled="true"'} aria-label="${S.H > 1 ? "Card " : "Dice "}${dkNum(c) ? c : DK_CARD[c]}">${S.H === 1 && !can ? "<b>?</b>" : dkFace(c)}<small>${S.H === 1 ? "dice" : dkNum(c) ? "drive" : DK_CARD[c]}</small></button>`).join("");
+  let h = hand.map((c, i) => c === 0 ? '<span class="kcard back" role="img" aria-label="Hidden card"></span>' : `<button class="kcard ${dkNum(c) ? "" : c}" data-a="kcard" data-i="${i}" aria-pressed="${can && V.kc === i}" ${can && M.some(m => m.i === i) ? "" : 'aria-disabled="true"'} aria-label="${S.H > 1 ? "Card " : "Dice "}${dkNum(c) ? c : DK_CARD[c]}. ${dkDoes(c)}">${S.H === 1 && !can ? "<b>?</b>" : dkFace(c)}<small>${S.H === 1 ? "dice" : dkNum(c) ? "" : DK_CARD[c]}</small><em>${S.H === 1 && !can ? "Waiting" : dkDoes(c)}</em></button>`).join("");
   if (can && !M.length) h += `<button class="btn go kdo" data-a="kswap">${S.H > 1 ? "Swap a card" : "Skip"}</button>`;
   if (pick && pick.t < 0) h += '<button class="btn go kdo" data-a="kuse">Play it</button>';
+  h += `<button class="btn kdeck" data-a="kdeck">${S.h.o.c === "d" ? "Dice odds" : "Cards in the deck"}</button>`;
   if (el._h !== h) el.innerHTML = el._h = h;
 }
 function dkCardTap(i) { const S = stateOf(G); if (!S.dock || V.krun || !myTurn(G, S) || (G.kind === "local" && V.holder !== S.turn)) return; if (!dkMoves(S).some(m => m.i === i)) return toast("That card can't move anything right now"); V.kc = V.kc === i && S.H > 1 ? null : i; sound("tap"); render(); }
 function dkGo(body) { const S = stateOf(G); if (!S.dock || V.krun || !myTurn(G, S) || (G.kind === "local" && V.holder !== S.turn)) return; V.kc = null; commit(body); }
 const dkUse = () => { const m = dkMoves(stateOf(G)).find(m => m.i === V.kc && m.t < 0); if (m) dkGo(dkCode(m)); };
-$("kbox").addEventListener("click", e => { const h = e.target.closest(".khot"); if (h) return dkGo(h.dataset.m); if (e.target.closest("#kboard") && G && V.kc == null && $("kbox").classList.contains("mine")) toast("Pick a card first"); });
-$("kbox").addEventListener("keydown", e => { const h = e.target.closest(".khot"); if (h && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); dkGo(h.dataset.m); } });
+$("kbox").addEventListener("click", e => { const h = e.target.closest(".khot"); if (h) return dkHot(h); if (e.target.closest("#kboard") && G && V.kc == null && $("kbox").classList.contains("mine")) toast("Pick a card first"); });
+$("kbox").addEventListener("keydown", e => { const h = e.target.closest(".khot"); if (h && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); dkHot(h); } });
+function dkHot(h) { if (h.dataset.t == null) return dkGo(h.dataset.m); V.kt = +h.dataset.t; sound("tap"); render(); }
 /* Show waiting moves one at a time, a space at a time, then settle. */
 async function dkShow(g) {
   const view = V, rest = ms => new Promise(ok => setTimeout(ok, ms)), live = () => G === g && V === view; V.krun = true;
@@ -2409,9 +2425,22 @@ function resultsDock(S) {
   const order = S.players.map((_, p) => p).sort((a, b) => (b === w) - (a === w) || S.out[a] - S.out[b] || dkProgress(S, b) - dkProgress(S, a));
   sheet(mine ? "You won" : S.players[w].name + " won", `${prize(g.kind === "local" || mine, g.kind === "local" ? S.players[w].name : "You won!")}<div class="fin">${order.map(p => `<div class="${p === w ? "win" : ""}"><strong${own(S.players[p].name, S.players[p].id)}>${esc(S.players[p].name)}</strong><b>${dkScore(g, S, p)}</b><small>${S.out[p] ? "Resigned" : p === w ? (S.why === "resign" ? "Won by resignation" : "All trucks docked") : "&nbsp;"}</small></div>`).join("")}</div>${g.kind === "bot" && st.n ? `<p class="note">Games against the computer: ${st.w || 0} won of ${st.n}.</p>` : ""}<div id="again">${againHTML(g, S)}</div><button class="btn" data-a="home">More games</button>`);
 }
+function dkDeck() { // what the deck holds and what has been played, so players can work out their chances
+  const S = G && modeOf(G) === "dock" ? stateOf(G) : null, c = S ? S.h.o.c : (store.get("dock.bot", {}).c || "s"), dice = c === "d", full = dkFull(c, S ? S.h.n : 2), size = full.length;
+  const count = (a, k) => a.filter(x => x === k).length, seat = S ? dkSeat(G, S) : -1, live = !!S && !dice && !S.over;
+  const own = live && seat >= 0 && !(G.kind === "local" && seat !== S.turn) ? S.hand[seat] : [], played = live ? S.disc : [];
+  // what the next draw can be: anything you cannot see, or the played pile if the draw pile is empty
+  const left = k => live && !S.pile.length ? count(S.disc, k) : count(full, k) - count(played, k) - count(own, k), total = [...new Set(full)].reduce((a, k) => a + left(k), 0);
+  const rows = [...new Set(full)].map(k => `<tr><th scope="row">${dkNum(k) ? k : DK_CARD[k]}<small>${dkDoes(k)}</small></th><td>${count(full, k)}</td>${live ? `<td>${count(played, k)}</td>` : ""}<td>${(left(k) / total * 100).toFixed(1)}%</td></tr>`).join("");
+  const note = dice ? "Each player has their own set. A number stays out until all 12 are used, so these dice are not like real dice. Chance is for the first roll of a new set."
+    : `One deck for the whole table${size > 23 && c === "s" || size > 12 && c === "n" ? ", two sets for 3 or 4 players" : ""}. When the draw pile runs out, played cards are shuffled back in.${live ? ` Chance counts every card you cannot see: the draw pile (${S.pile.length}) and the other hands.` : " Chance is for the first card dealt."}`;
+  sheet(dice ? "Dice odds" : "Cards in the deck", `<p><b>${size} ${dice ? "numbers in a set" : "cards in the deck"}.</b></p>
+    <table class="kdeckt"><thead><tr><th scope="col">${dice ? "Roll" : "Card"}</th><th scope="col">In deck</th>${live ? '<th scope="col">Played</th>' : ""}<th scope="col">${live ? "Next draw" : "Chance"}</th></tr></thead><tbody>${rows}</tbody></table>
+    <p class="note">${note}</p><button class="btn go" data-a="close">Got it</button>`);
+}
 function howDock() {
   sheet("How to play Loading Dock", `<p><b>The goal:</b> be first to drive all your trucks around the yard, up your lane and into the dock.</p><ol class="how big"><li>Pick a card, then tap a glowing truck.</li><li>Any number card can bring a truck out, so save big ones for driving.</li><li><b>Bump:</b> land on a rival to send it back to its depot. You go again.</li><li><b>Convoy:</b> two of your trucks on one space. Rivals can't pass it.</li><li><b>P is a rest stop:</b> nobody can bump you there.</li><li><b>Arrows are shortcuts:</b> land exactly on one to jump 5 ahead.</li><li>If nothing can move, swap a card. That ends your turn.</li></ol>
-  <h3>Special cards</h3><ul class="how"><li><b>Crossdock:</b> trade places with a rival truck ahead of you. Trucks on P, in a convoy or in a lane are safe.</li><li><b>Red light:</b> the next player misses a turn. Never twice in a row.</li><li><b>Back up:</b> reverse 4 spaces, to bump someone or hit a shortcut.</li><li><b>Dispatch:</b> bring a truck out and drive it 3. If none are waiting, drive any truck 3.</li><li><b>Express:</b> play two number cards, on two different trucks.</li></ul><button class="btn go" data-a="close">Got it</button>`);
+  <h3>Special cards</h3><ul class="how"><li><b>Crossdock:</b> trade places with any rival truck on the road, ahead of you or behind. Trucks on P, in a convoy or in a lane are safe.</li><li><b>Red light:</b> the next player misses a turn. Never twice in a row.</li><li><b>Back up:</b> reverse 4 spaces, to bump someone or hit a shortcut.</li><li><b>Dispatch:</b> bring a truck out and drive it 3. If none are waiting, drive any truck 3.</li><li><b>Express:</b> play two number cards, on two different trucks.</li></ul><button class="btn" data-a="kdeck">Cards in the deck</button><button class="btn go" data-a="close">Got it</button>`);
 }
 
 /* ---------- 4-in-a-Row matches (best of 3 or 5) and tournaments for 3 to 6 players on one device ---------- */
@@ -3290,7 +3319,7 @@ function coach() { // shown once, the first time a board appears
 /* ---------- Buttons ---------- */
 const act = {
   close: closeSheet, yes() { const f = yes; yes = null; closeSheet(); f && f(); }, home: () => home(), hub, mode: b => home(b.dataset.m), openpop: () => popHome(), pophome: popHome, pkturn: b => pkTurn(+b.dataset.d), pack: b => packTap(+b.dataset.k), quick: b => quick(b.dataset.g), switch() { const id = nudged; nudged = null; if (P) savePop(); if (id) openGame(id); }, nonudge() { nudged = null; nudgeCheck(); },
-  pop: b => popPress(+b.dataset.i), poplv: b => openPop(/^\d+$/.test(b.dataset.l) ? +b.dataset.l : b.dataset.l), daily: () => openDaily(), popundo: () => popUndo(), popagain: () => popUndo(true), pophint: popHint, levels: b => levelsSheet(b && b.dataset.t, b && b.dataset.k != null ? +b.dataset.k : undefined), howpop: () => howPop(), popsound() { set.sound = !set.sound; saveSet(); popDraw(); sound("tap"); }, create4: b => createFour(b.dataset.k), kit: b => kitPick(b.dataset.k), create6: b => createSeed(b.dataset.k), create11: b => createDock(b.dataset.k), kcard: b => dkCardTap(+b.dataset.i), kswap: () => dkGo("W"), kuse: () => dkUse(), sow: b => tapPit(+b.dataset.p), lesson: () => lessonSheet(0), lessonpit: b => lessonPit(+b.dataset.p), lessonnext: lessonNext, learn: b => learnSheet(b.dataset.k), learntap: b => learnTap(b.dataset.i), learnnext: learnNext, drop: b => drop(+b.dataset.c),
+  pop: b => popPress(+b.dataset.i), poplv: b => openPop(/^\d+$/.test(b.dataset.l) ? +b.dataset.l : b.dataset.l), daily: () => openDaily(), popundo: () => popUndo(), popagain: () => popUndo(true), pophint: popHint, levels: b => levelsSheet(b && b.dataset.t, b && b.dataset.k != null ? +b.dataset.k : undefined), howpop: () => howPop(), popsound() { set.sound = !set.sound; saveSet(); popDraw(); sound("tap"); }, create4: b => createFour(b.dataset.k), kit: b => kitPick(b.dataset.k), create6: b => createSeed(b.dataset.k), create11: b => createDock(b.dataset.k), kcard: b => dkCardTap(+b.dataset.i), kswap: () => dkGo("W"), kuse: () => dkUse(), kdeck: () => dkDeck(), sow: b => tapPit(+b.dataset.p), lesson: () => lessonSheet(0), lessonpit: b => lessonPit(+b.dataset.p), lessonnext: lessonNext, learn: b => learnSheet(b.dataset.k), learntap: b => learnTap(b.dataset.i), learnnext: learnNext, drop: b => drop(+b.dataset.c),
   cup: () => cupSheet(), newcup: () => cupOn() ? cupSheet() : newCupSheet(), cupstart: cupStart, cupplay: cupPlay, cupend: cupEnd, cupagain() { cup = null; saveCup(); refresh(); newCupSheet(); },
   board: b => boardSheet(b.dataset.b), onboard, joinboard: joinBoard, unboard() { Board.leave().then(() => { toast("You are off the leaderboards"); boardSheet(); }, () => toast("Could not connect. Try again later.")); }, lbreport: boardReport, lbmail: boardMail, lbhide(b) { set.blocked = [...(set.blocked || []), b.dataset.id]; saveSet(); boardSheet(); }, newfriend: () => agree(() => newSheet("friend")), newbot: () => newSheet("bot"), newlocal: () => newSheet("local"), create: b => create(b.dataset.k), join: () => agree(() => joinSheet()), dojoin: () => doJoin($("jc").value), takeseat: () => takeSeat(),
   claimseat(b) { const g = addGame(pendIn.h, pendIn.e, "friend", +b.dataset.p); g.claimed = true; closeSheet(); openGame(g.h.id); },
