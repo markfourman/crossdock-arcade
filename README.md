@@ -1,4 +1,4 @@
-# Crossdock Arcade
+# Crossdock: Break Room Games
 
 Four games to play together, in one free app. No ads and no in-app purchases, ever, and no account. Play in a phone browser, on a computer, or on a TV with just the remote. In English, French and Russian.
 
@@ -64,4 +64,4 @@ Questions or feedback: markfourman@proton.me
 - Illustrations made with Google Gemini, then cut out and edited for the game.
 - Built by Mark Fourmanovskis with Claude.
 
-Crossdock Arcade is an independent project.
+Crossdock: Break Room Games is an independent project.
