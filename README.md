@@ -1,12 +1,13 @@
 # Crossdock: Break Room Games
 
-Four games to play together, in one free app. No ads and no in-app purchases, ever, and no account. Play in a phone browser, on a computer, or on a TV with just the remote. In English, French and Russian.
+Five games to play together, in one free app. No ads and no in-app purchases, ever, and no account. Play in a phone browser, on a computer, or on a TV with just the remote. In English, French and Russian.
 
 **Play in your browser:** https://markfourman.github.io/crossdock-arcade/
 
 | Game | What it is |
 |---|---|
 | **Crossdock** | A crossword tile game for two to four players, by room code, on one screen, or against the computer |
+| **Loading Dock** | A truck race for two to four players. You play cards instead of rolling dice: bump a rival, trade places or stop them at a red light. Room codes, pass and play, or three computer levels, with a one-minute lesson |
 | **4-in-a-Row** | Drop discs and line up four. Room codes, pass and play, or three computer levels. Best of 3 or 5, tournaments for 3 to 6 players, and a power-up game with a water balloon splash, an anvil and a board flip |
 | **Mancala** | Drop stones around the board and fill your store. Room codes, pass and play, or three computer levels, with a one-minute lesson for new players |
 | **Chain Pop** | 400 bubble-popping puzzles in 20 themed packs, some with crates to break open. A hard mode with only 1, 2 or 3 winning orders, a new daily puzzle and 24 picture sheets. One good tap sets off a chain reaction. Race a friend on the same sheet, or share one and take turns |
@@ -27,7 +28,7 @@ Waiting for a friend's turn? Play Chain Pop or 4-in-a-Row. A banner tells you th
 - Timers, hints, move review, rematch and stats
 - Chain Pop sheets made by a small solver, so every one can be cleared within its limit. For hard mode, a second program tried every order of taps to confirm how many win
 - A daily puzzle with no server: each device builds the same sheet from the date, and keeps only a sheet it has already solved
-- Calm background music, made in code and off by default
+- Calm background music, off by default (one tune is made in code)
 - Leaderboards that you join only if you want to, with a daily one for the puzzle of the day
 - Rematches that start only when every player agrees
 - Six quick reactions to send in a room, one every few seconds at most

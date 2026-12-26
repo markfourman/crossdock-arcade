@@ -2,7 +2,7 @@
   "id": "/crossdock-arcade/",
   "name": "Crossdock: Break Room Games",
   "short_name": "Crossdock",
-  "description": "Four free games in one: crossword tiles with friends, 4-in-a-Row, Mancala and Chain Pop puzzles. In English, French and Russian.",
+  "description": "Five free games in one: crossword tiles with friends, a truck race with cards, 4-in-a-Row, Mancala and Chain Pop puzzles. In English, French and Russian.",
   "lang": "en-CA",
   "start_url": "./",
   "scope": "./",
