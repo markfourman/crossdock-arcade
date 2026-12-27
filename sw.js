@@ -1,5 +1,5 @@
 // Lets Crossdock open without internet. It always tries for the newest version first.
-const NAME = "crossdock-3077fc708e";
+const NAME = "crossdock-9a394754da";
 const KEEP = "crossdock-extras";   // themes and tunes the player has used: they stay when the game is updated
 const EXTRA = /\/(skin-\w+\.webp|[\w-]+\.mp3)$/;
 const FILES = ["./", "config.js", "manifest.webmanifest", "privacy.html", "icon-192.png", "icon-512.png", "skin-wood.webp"];
