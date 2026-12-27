@@ -743,6 +743,26 @@ background:linear-gradient(90deg,var(--f1),var(--f2) 38%,var(--f3) 62%,var(--f1)
 @media (min-width:560px) and (min-aspect-ratio:13/10) and (max-height:480px){.kcard[aria-pressed=true]{transform:translateY(-2px)}#game.dock #khand{padding-top:8px}#game.dock #khand .kdo{min-height:44px}}
 .invites{display:grid;gap:9px;margin-top:14px;text-align:start}.invites h3{text-align:center;margin:0}.invites .big{min-height:58px;margin:0}
 
+/* Big screens (desktop monitors, large tablets on their side): boards fill the height, and the buttons beside them grow with --k. Phones never get here. */
+@media (min-width:1000px) and (min-height:640px) and (min-aspect-ratio:13/10){
+:root:not([data-tv]){--k:1;--side:calc(350px*var(--k));--wide:calc(100vw - var(--side) - 90px)}
+:root:not([data-tv]) #game{--bw:min(var(--vh) - 40px,var(--wide),1300px)!important;grid-template-columns:var(--bw) var(--side);column-gap:calc(24px*var(--k));grid-template-rows:calc(58px*var(--k)) auto auto 1fr auto auto}
+:root:not([data-tv]) #rack{--r:calc(47px*var(--k))!important}
+:root:not([data-tv]) #game.four{grid-template-columns:max-content var(--side);padding-block:max(12px,(var(--vh) - 1140px)/2)}:root:not([data-tv]) #game.four #fgrid{--fw:min((var(--vh) - 140px)*7/6,var(--wide),1240px)!important}
+:root:not([data-tv]) #game.seed{grid-template-columns:min(var(--wide),1640px) var(--side);padding-block:max(12px,(var(--vh) - 860px)/2)}:root:not([data-tv]) #game.seed #sgrid{width:100%;--ph:min((var(--vh) - 150px)/2,11vw,300px)}
+:root:not([data-tv]) #game.dock{grid-template-columns:max-content var(--side)}:root:not([data-tv]) #game.dock #kboard{width:min(var(--vh) - 44px,var(--wide),1300px)}
+:root:not([data-tv]) #game.duo{grid-template-columns:max-content var(--side)}:root:not([data-tv]) #dgrid{--ps:min((var(--vh) - 60px)/var(--pr),1040px/var(--pr),var(--wide)/var(--pc),210px)}
+:root:not([data-tv]) #pop{grid-template-columns:max-content var(--side);column-gap:calc(26px*var(--k));padding-block:max(12px,(var(--vh) - 1060px)/2)}:root:not([data-tv]) #pgrid{--ps:min((var(--vh) - 60px)/var(--pr),1040px/var(--pr),var(--wide)/var(--pc),210px)}
+:root:not([data-tv]) :is(#game>:is(#bar,#score,#info,#ctl,#panel,#msg,#slegend,#fpow,#dinfo,#dctl),#game.dock #khand,#pop>:is(.topbar,#pinfo,#pctl)){zoom:var(--k)}
+:root:not([data-tv]) :is(#hub,#home,#pophome) .wrap,:root:not([data-tv]) #hub .brand{zoom:var(--k)}
+:root:not([data-tv]) :is(#home,#pophome)>.topbar{zoom:var(--k)}:root:not([data-tv]) #hub{display:flex;flex-direction:column}:root:not([data-tv]) #hub .wrap{flex:none;margin-top:2.5vh}
+:root:not([data-tv]) dialog{zoom:var(--k);max-height:calc(var(--vh)*.88/var(--k))}
+}
+@media (min-width:1300px) and (min-height:840px) and (min-aspect-ratio:13/10){:root:not([data-tv]){--k:1.12}}
+@media (min-width:1600px) and (min-height:980px) and (min-aspect-ratio:13/10){:root:not([data-tv]){--k:1.3}}
+@media (min-width:1900px) and (min-height:1180px) and (min-aspect-ratio:13/10){:root:not([data-tv]){--k:1.55}}
+@media (min-width:2400px) and (min-height:1380px) and (min-aspect-ratio:13/10){:root:not([data-tv]){--k:1.8}}
+
 </style>
 </head>
 <body>
@@ -2120,9 +2140,10 @@ function phoneText() { // 1.3 when the phone shows text at 130%. Canvas text is 
 let textK = phoneText();
 const largeText = () => { const on = set.big || textK > 1.04, r = document.documentElement; if (on === ("lt" in r.dataset)) return; if (on) r.dataset.lt = "1"; else { delete r.dataset.lt; document.querySelectorAll("[data-fit]").forEach(e => { e.style.removeProperty("--f"); e.style.removeProperty("overflow-wrap"); delete e.dataset.fit; }); } };
 function fitOne(e, box, tall) { // tall: a heading may use several lines, up to this many pixels, or "lines": as many as the style allows. Otherwise the word has to fit across its box
-  const w = box.clientWidth; if (!w) return; const key = e.textContent + "|" + w + "|" + innerHeight; if (e.dataset.fit === key) return; const g = document.createRange(); g.selectNodeContents(e);
+  const w = box.clientWidth; if (!w) return; const z = box.getBoundingClientRect().width / box.offsetWidth || 1;   // big screens enlarge these with zoom
+  const key = e.textContent + "|" + w + "|" + innerHeight; if (e.dataset.fit === key) return; const g = document.createRange(); g.selectNodeContents(e);
   let ok = false; e.style.removeProperty("overflow-wrap");
-  for (let f = 1; f > (tall === "lines" ? .83 : .44) && !ok; f -= .05) { e.style.setProperty("--f", f.toFixed(2)); const r = g.getBoundingClientRect(); ok = tall === "lines" ? e.scrollHeight <= e.clientHeight + 1 : tall ? r.height <= tall && r.width <= e.clientWidth && e.scrollWidth <= e.clientWidth : r.width <= w - (e === box ? 1 : 3); }
+  for (let f = 1; f > (tall === "lines" ? .83 : .44) && !ok; f -= .05) { e.style.setProperty("--f", f.toFixed(2)); const r = g.getBoundingClientRect(); ok = tall === "lines" ? e.scrollHeight <= e.clientHeight + 1 : tall ? r.height / z <= tall && r.width / z <= e.clientWidth && e.scrollWidth <= e.clientWidth : r.width / z <= w - (e === box ? 1 : 3); }
   if (!ok && tall) e.style.overflowWrap = "anywhere";   // the very last resort: break inside a word
   e.dataset.fit = key;
 }
@@ -3390,7 +3411,7 @@ function endStats(g, S) {
 function uncount(g) { const c = g.cnt; g.counted = false; g.seenEnd = false; delete g.cnt; if (!c) { g.counted = true; return; } const st = store.get("stats", {}), a = st[c.k]; if (a) { for (const x in c.add) a[x] = Math.max(0, a[x] - c.add[x]); store.set("stats", st); } }   // games counted before 1.49 have no record of what was added: those stay as they are
 function statsSheet() { const st = store.get("stats", {}), show = (k, t) => { const a = st[k]; return `<h3>${t}</h3>${a ? `<div class="st"><div><b>${a.w} of ${a.n}</b><span>Games won${a.t ? ", " + a.t + " tied" : ""}</span></div><div><b>${Math.round(a.pts / a.n)}</b><span>Average score</span></div><div><b>${a.hi}</b><span>Best game</span></div><div><b>${a.bingo}</b><span>Full truckloads (all 7 tiles)</span></div>${a.word ? `<div style="grid-column:1/3"><b>${esc(a.word)}, ${a.ws}</b><span>Best play</span></div>` : ""}</div>` : '<p class="note">No finished games yet.</p>'}`; }; const duel = (f, t) => `<h3>${t}</h3>${f ? `<div class="st"><div><b>${f.w} of ${f.n}</b><span>Games won${f.t ? ", " + f.t + " tied" : ""}</span></div><div><b>${f.hard}</b><span>Wins against Hard</span></div></div>` : '<p class="note">No finished games yet.</p>'}`; sheet("My stats", `<div class="mid">${pic("medal")}</div>` + show("friend", "Crossdock with friends") + show("bot", "Crossdock against the computer") + duel(st.four, "4-in-a-Row") + duel(st.seed, "Mancala") + duel(st.dock, "Loading Dock") + `<h3>Chain Pop</h3><div class="st"><div><b>${popCleared()}</b><span>Sheets cleared</span></div><div><b>${PACKS.filter((_, k) => packDone(k) === PACKN).length} of ${PACKS.length}</b><span>Packs finished</span></div><div><b>${Object.keys(pops.hard).length} of ${HARD.length}</b><span>Hard mode solved</span></div><div><b>${pops.chain}</b><span>Longest chain</span></div>${st.race ? `<div><b>${st.race.w} of ${st.race.n}</b><span>Races won</span></div>` : ""}${st.coop ? `<div><b>${st.coop.w} of ${st.coop.n}</b><span>Co-op sheets cleared</span></div>` : ""}</div>`); }
 /* Settings: one short page of topics, each with a few choices. Every control's name is the key it changes in `set`. */
-const VERSION = "2.0.1", LANGS = [["en", "English"], ["fr", "Français"], ["ru", '<bdi lang="ru">Русский</bdi>']];
+const VERSION = "2.0.2", LANGS = [["en", "English"], ["fr", "Français"], ["ru", '<bdi lang="ru">Русский</bdi>']];
 const setSheet = (title, html) => { sheet(title, html + '<button class="btn" data-a="settings">All settings</button>', () => { }); dlg._set = true; };
 function settingsSheet() {
   const row = (page, icon, name, now) => `<button class="setrow" data-a="set" data-p="${page}"><span class="si" aria-hidden="true">${icon}</span><span><b>${name}</b><small>${now}</small></span>${ICON.next}</button>`;
