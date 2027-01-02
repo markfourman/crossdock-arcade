@@ -1,8 +1,8 @@
 // Lets Crossdock open without internet. It always tries for the newest version first.
-const NAME = "crossdock-b96430daec";
+const NAME = "crossdock-838757f20e";
 const KEEP = "crossdock-extras";   // themes and tunes the player has used: they stay when the game is updated
 const EXTRA = /\/(skin-\w+\.webp|[\w-]+\.mp3)$/;
-const FILES = ["./", "config.js", "manifest.webmanifest", "privacy.html", "icon-192.png", "icon-512.png", "skin-wood.webp"];
+const FILES = ["./", "config.js", "manifest.webmanifest", "privacy.html", "icon-192.png", "icon-512.png", "skin-wood.webp", "start-bg.webp", "start-sign.webp"];
 self.addEventListener("install", e => e.waitUntil(caches.open(NAME).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" })))).then(() => self.skipWaiting())));
 const saveExtras = async () => { const to = await caches.open(KEEP); for (const n of await caches.keys()) if (n.startsWith("crossdock-") && n !== NAME && n !== KEEP) { const c = await caches.open(n); for (const r of await c.keys()) if (EXTRA.test(new URL(r.url).pathname) && !await to.match(r)) await to.put(r, await c.match(r)); } };
 self.addEventListener("activate", e => e.waitUntil(saveExtras().catch(() => { }).then(() => caches.keys()).then(ks => Promise.all(ks.filter(k => k.startsWith("crossdock-") && k !== NAME && k !== KEEP).map(k => caches.delete(k)))).then(() => self.clients.claim())));
